@@ -33,7 +33,8 @@ A hardware implementation of the SPI protocol using a daisy-chain configuration 
 
 <p align="center">
 
-<!-- Add image here -->
+  <img width="1049" height="558" alt="Screenshot 2026-05-23 at 1 56 49 PM" src="https://github.com/user-attachments/assets/4f021520-ed72-40d8-8c6f-591ef703939c" />
+
 
 </p>
 
@@ -48,9 +49,8 @@ The master transmits serial data to Slave 1, whose output is connected directly 
 
 Data flow:
 
-```text
-MASTER → SLAVE 1 → SLAVE 2 → MASTER
-```
+MASTER -> SLAVE 1 -> SLAVE 2 -> MASTER
+
 
 All devices share the same chip select and clock signals, allowing synchronized communication across the chain.
 
@@ -60,34 +60,25 @@ All devices share the same chip select and clock signals, allowing synchronized 
 
 The system clock runs at four times the SPI clock frequency:
 
-```text
+
 System Clock = 4 × SPI Clock
-```
 
-The SPI clock (`sclk`) is generated inside the SPI master using clock division logic.
-
-The top module `daisy_c_top` connects all modules and controls communication between devices.
+The SPI clock (sclk) is generated inside the SPI master using clock division logic.
 
 The SPI master implements an FSM with the following states:
 
-- `SAMPLE` — waits for `newd` signal and begins transmission
-- `SEND` — serially transmits outgoing data bit-by-bit
-- `WAIT` — creates delay cycles before reception
-- `SYNC1`
-- `SYNC2`
-- `COLLECT` — receives incoming serial data from the slave chain
+- SAMPLE - waits for "newd" signal and begins transmission
+- SEND - serially transmits outgoing data bit-by-bit
+- WAIT - master stays idle while data is being transferred from one slave to another
+- SYNC1 & SYNC2 - 2 wait sclk cycles to synchronise the data reception of master
+- COLLECT — receives incoming serial data from the slave chain
 
-The first slave (`spi_slave_1`) performs:
+The first slaves (spi_slave_1 & spi_slave_2) performs:
 
 - Serial data collection
 - Data buffering
 - Data retransmission
 
-The second slave (`spi_slave_2`) performs:
-
-- Delayed reception to maintain chain synchronization
-- Serial data collection
-- Data retransmission back to master
 
 Communication is performed using 8-bit frames transmitted serially.
 
@@ -97,7 +88,8 @@ Communication is performed using 8-bit frames transmitted serially.
 
 <p align="center">
 
-<!-- Add GTKWave screenshot here -->
+  <img width="1652" height="1046" alt="INPUT DATA" src="https://github.com/user-attachments/assets/a8bdadb2-f5cf-4630-ab61-d1fb2220bcef" />
+
 
 </p>
 
@@ -115,7 +107,8 @@ The waveform was generated using [GTKWave](https://github.com/gtkwave/gtkwave). 
 
 <p align="center">
 
-<!-- Add RTL schematic image here -->
+<img width="922" height="620" alt="Screenshot 2026-05-23 at 3 02 02 PM" src="https://github.com/user-attachments/assets/eb1c0263-45c8-46fb-b462-72f5cd08139d" />
+
 
 </p>
 
@@ -136,7 +129,8 @@ The synthesized design shows:
 
 <p align="center">
 
-<!-- Add FPGA placement screenshot here -->
+<img width="1023" height="761" alt="Screenshot 2026-05-23 at 3 06 35 PM" src="https://github.com/user-attachments/assets/a596cbd0-4344-4a5e-a4c4-99120a81ec58" />
+
 
 </p>
 
@@ -248,32 +242,15 @@ yosys -p "synth_ice40 -top daisy_c_top -json spi_daisy_chain.json" spi_daisy_cha
 nextpnr-ice40 --hx8k --json spi_daisy_chain.json --pcf-allow-unconstrained --gui
 ```
 
-Then in the nextpnr GUI console, click:
+Then in the nextpnr GUI console, click "PACK", "PLACE" and "ROUTE" button in that order.
 
-```text
-PACK → PLACE → ROUTE
-```
 
 <p align="center">
-
-<!-- Add nextpnr GUI screenshot here -->
+  <img width="444" height="131" alt="Screenshot 2026-05-23 at 8 49 47 AM" src="https://github.com/user-attachments/assets/5fcdc814-7587-48c5-bd2c-53ea6e6250bf" />
 
 </p>
 
----
 
-## File Structure
-
-```text
-spi_daisy_chain_2slave/
-│
-├── spi_daisy_chain_2slave.v
-├── testbench.v
-├── dump.vcd
-├── spi_daisy_chain.json
-├── spi_daisy_chain.svg
-├── README.md
-```
 
 ---
 
