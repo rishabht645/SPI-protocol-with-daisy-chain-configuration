@@ -134,7 +134,7 @@ The synthesized design shows:
 
 </p>
 
-The design was synthesized and placed on an FPGA fabric using [nextpnr](https://github.com/YosysHQ/nextpnr).
+The design was synthesized and placed on the ICE-40 with 1000 LUTs using [nextpnr](https://github.com/YosysHQ/nextpnr).
 
 The generated layout visualizes:
 
